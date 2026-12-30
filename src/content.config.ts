@@ -27,6 +27,8 @@ const portafolio = defineCollection({
       resumen: z.string(),
       enlace: z.url().optional(),
       imagenes: z.array(z.object({ src: image(), alt: z.string() })).default([]),
+      /** true cuando las imágenes no se pueden mostrar por confidencialidad. */
+      confidencial: z.boolean().default(false),
     }),
 });
 

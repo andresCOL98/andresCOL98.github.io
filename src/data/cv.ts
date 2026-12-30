@@ -39,7 +39,7 @@ const enlaces = [
 
 export const cv: Record<Lang, Cv> = {
   es: {
-    nombre: 'Andrés Camilo Cortés Velásquez',
+    nombre: 'Andres Camilo Cortes Velasquez',
     titular: 'Ingeniero de Software Full Stack · Desarrollo AI-Native / Agéntico',
     ubicacion: 'Santiago de Cali, Colombia',
     resumen:
@@ -197,7 +197,7 @@ export const cv: Record<Lang, Cv> = {
     fortalezas: ['Comunicación efectiva', 'Resolución de problemas', 'Pensamiento crítico', 'Creatividad', 'Gestión del tiempo', 'Gestión de proyectos', 'Adaptabilidad y aprendizaje continuo'],
   },
   en: {
-    nombre: 'Andrés Camilo Cortés Velásquez',
+    nombre: 'Andres Camilo Cortes Velasquez',
     titular: 'Full Stack Software Engineer · AI-Native / Agentic Development',
     ubicacion: 'Santiago de Cali, Colombia',
     resumen:

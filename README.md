@@ -1,6 +1,6 @@
 # andrescol98.github.io
 
-Sitio personal de Andrés Cortés: perfil (CV), portafolio y blog con calendario, en español e inglés.
+Sitio personal de Andres Cortes: perfil (CV), portafolio y blog con calendario, en español e inglés.
 Es estático, está hecho con [Astro](https://astro.build) y se publica gratis en GitHub Pages.
 
 ## Comandos
@@ -19,6 +19,7 @@ Es estático, está hecho con [Astro](https://astro.build) y se publica gratis e
 | CV (los dos idiomas) | `src/data/cv.ts` |
 | Proyectos del portafolio | `src/content/portafolio/es/*.md` y `src/content/portafolio/en/*.md` (mismo nombre de archivo en los dos idiomas) |
 | Imágenes del portafolio | `src/content/portafolio/img/` |
+| Proyecto sin imágenes por confidencialidad | Poner `confidencial: true` en el frontmatter: muestra un aviso NDA en lugar de la galería |
 | Posts del blog | `src/content/blog/es/*.md` y `src/content/blog/en/*.md` |
 | Imágenes del blog | `src/content/blog/img/` |
 | Textos de la interfaz | `src/i18n.ts` |
