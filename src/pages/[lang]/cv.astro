@@ -12,125 +12,145 @@ const p = cv[lang];
 ---
 
 <Base lang={lang} titulo={tx.titulo} descripcion={p.resumen} alterna={`/${otro(lang)}/cv/`}>
-  <section class="quien">
-    <Image src={foto} alt={tx.foto} width={240} class="foto" loading="eager" />
-    <div>
-      <h1>{p.nombre}</h1>
-      <p class="muted">{p.titular}</p>
-    </div>
-  </section>
-  <p>{p.resumen}</p>
-  <p class="muted">{p.ubicacion} · {p.enlaces.map((e, i) => <>{i > 0 && ' · '}<a href={e.url} rel="me noopener">{e.texto}</a></>)}</p>
+  <header class="cabecera">
+    <Image src={foto} alt={tx.foto} width={320} class="foto" loading="eager" />
+    <h1>{p.nombre}</h1>
+    <p class="titular">{p.titular}</p>
+    <p class="muted">{p.ubicacion}</p>
+    <ul class="enlaces">{p.enlaces.map((e) => <li><a href={e.url} rel="me noopener">{e.texto}</a></li>)}</ul>
+    <p class="resumen">{p.resumen}</p>
+    <p class="muted nota">{tx.imprimir}</p>
+  </header>
 
-  <section class="bloque">
-    <h2>{tx.experiencia}</h2>
-    <ol class="filas">
-      {p.experiencia.map((e) => (
-        <li>
-          <span class="cuando muted">{e.periodo}</span>
-          <div>
-            <h3>{e.cargo} <span class="muted">· {e.empresa}</span></h3>
-            <p class="muted lugar">{e.lugar}</p>
-            <p>{e.parrafos[0]}</p>
-            {(e.parrafos.length > 1 || e.bloques) && (
-              <details>
-                <summary>{tx.detalles}</summary>
-                {e.parrafos.slice(1).map((x) => <p>{x}</p>)}
-                {e.bloques?.map((b) => (
-                  <>
-                    <h4>{b.titulo}</h4>
-                    <p>{b.intro}</p>
-                    <ul>{b.items.map((i) => <li>{i.etiqueta && <strong>{i.etiqueta}: </strong>}{i.texto}</li>)}</ul>
-                  </>
-                ))}
-              </details>
-            )}
-          </div>
-        </li>
-      ))}
+  <section aria-labelledby="exp">
+    <h2 id="exp">{tx.experiencia}</h2>
+    <ol class="linea">
+      {
+        p.experiencia.map((e) => (
+          <li class="puesto">
+            <p class="meta muted">
+              <span class="periodo">{e.periodo}</span> · {e.lugar}
+            </p>
+            <h3>{e.cargo}</h3>
+            <p class="empresa">{e.empresa}</p>
+            {e.parrafos.map((x) => <p>{x}</p>)}
+            {e.bloques?.map((b) => (
+              <div class="bloque">
+                <p><strong>{b.titulo}:</strong> {b.intro}</p>
+                <ul>
+                  {b.items.map((i) => (
+                    <li>{i.etiqueta && <strong>{i.etiqueta}: </strong>}{i.texto}</li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </li>
+        ))
+      }
     </ol>
   </section>
 
-  <section class="bloque">
-    <h2>{tx.personales}</h2>
-    <ol class="filas">
-      {p.proyectosPersonales.map((pr) => (
-        <li>
-          <span class="cuando muted">{pr.periodo}</span>
-          <div>
+  <section aria-labelledby="pers">
+    <h2 id="pers">{tx.personales}</h2>
+    <ol class="linea">
+      {
+        p.proyectosPersonales.map((pr) => (
+          <li class="puesto">
+            <p class="meta muted"><span class="periodo">{pr.periodo}</span></p>
             <h3>{pr.nombre}</h3>
-            <p class="muted lugar">{pr.rol}</p>
+            <p class="empresa">{pr.rol}</p>
             <p>{pr.intro}</p>
-            <details>
-              <summary>{tx.detalles}</summary>
-              <ul>{pr.items.map((i) => <li>{i.etiqueta && <strong>{i.etiqueta}: </strong>}{i.texto}</li>)}</ul>
-            </details>
+            <ul class="items">
+              {pr.items.map((i) => (
+                <li>{i.etiqueta && <strong>{i.etiqueta}: </strong>}{i.texto}</li>
+              ))}
+            </ul>
             <ul class="chips">{pr.stack.map((x) => <li>{x}</li>)}</ul>
-          </div>
-        </li>
-      ))}
+          </li>
+        ))
+      }
     </ol>
   </section>
 
-  <section class="bloque">
-    <h2>{tx.proyectos}</h2>
-    <ul class="items">
-      {p.proyectos.map((i) => <li><span class="t">{i.etiqueta}</span><span class="d">{i.texto}</span></li>)}
+  <section aria-labelledby="hab">
+    <h2 id="hab">{tx.habilidades}</h2>
+    {
+      p.habilidades.map((h) => (
+        <div class="grupo">
+          <h3>{h.grupo}</h3>
+          <ul class="chips">{h.items.map((i) => <li>{i}</li>)}</ul>
+        </div>
+      ))
+    }
+  </section>
+
+  <section aria-labelledby="proy">
+    <h2 id="proy">{tx.proyectos}</h2>
+    <ul class="proyectos">
+      {p.proyectos.map((i) => <li><strong>{i.etiqueta}:</strong> {i.texto}</li>)}
     </ul>
   </section>
 
-  <section class="bloque">
-    <h2>{tx.educacion}</h2>
-    <ol class="filas">
-      {p.educacion.map((e) => (
-        <li>
-          <span class="cuando muted">{e.periodo}</span>
-          <div>
+  <section aria-labelledby="edu">
+    <h2 id="edu">{tx.educacion}</h2>
+    <ol class="linea">
+      {
+        p.educacion.map((e) => (
+          <li class="puesto">
+            <p class="meta muted"><span class="periodo">{e.periodo}</span> · {e.lugar}</p>
             <h3>{e.titulo}</h3>
-            <p class="muted lugar">{e.institucion}</p>
-          </div>
-        </li>
-      ))}
+            <p class="empresa">{e.institucion}</p>
+          </li>
+        ))
+      }
     </ol>
   </section>
 
-  <section class="bloque">
-    <h2>{tx.habilidades}</h2>
-    <dl class="filas">
-      {p.habilidades.map((h) => (
-        <div class="fila"><dt class="cuando muted">{h.grupo}</dt><dd>{h.items.join(', ')}</dd></div>
-      ))}
-      <div class="fila"><dt class="cuando muted">{tx.idiomas}</dt><dd>{p.idiomas.map((i) => `${i.idioma} (${i.nivel.toLowerCase()})`).join(', ')}</dd></div>
-      <div class="fila"><dt class="cuando muted">{tx.fortalezas}</dt><dd>{p.fortalezas.join(', ')}</dd></div>
-    </dl>
-  </section>
+  <div class="dos">
+    <section aria-labelledby="idi">
+      <h2 id="idi">{tx.idiomas}</h2>
+      <ul class="simple">{p.idiomas.map((i) => <li><strong>{i.idioma}:</strong> {i.nivel}</li>)}</ul>
+    </section>
+    <section aria-labelledby="fort">
+      <h2 id="fort">{tx.fortalezas}</h2>
+      <ul class="chips">{p.fortalezas.map((f) => <li>{f}</li>)}</ul>
+    </section>
+  </div>
 
-  <p class="muted nota">{tx.imprimir}</p>
+  <section aria-labelledby="perf">
+    <h2 id="perf">{tx.perfil}</h2>
+    <p>{p.perfil}</p>
+  </section>
 </Base>
 
-<script>
-  // Al imprimir o guardar en PDF, abrir todos los detalles para que el CV salga completo.
-  addEventListener('beforeprint', () => document.querySelectorAll('details').forEach((d) => (d.open = true)));
-</script>
-
 <style>
-  .quien { display: flex; align-items: center; gap: 1.1rem; margin-bottom: 2rem; }
-  .foto { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; object-position: 50% 30%; }
-  .quien p { margin: 0; }
-  .filas { list-style: none; padding: 0; margin: 0; display: grid; gap: 2rem; }
-  .filas > li, .fila { display: grid; grid-template-columns: 8.5rem 1fr; gap: 1rem; }
-  dl.filas { gap: 0.9rem; }
-  dd { margin: 0; }
-  .cuando { font-size: 0.87rem; padding-top: 0.05rem; }
-  .lugar { margin: 0 0 0.6rem; }
-  details { margin-top: -0.25rem; }
-  summary { cursor: pointer; color: var(--muted); width: fit-content; }
-  summary:hover { color: var(--fg); }
-  details[open] summary { margin-bottom: 0.75rem; }
-  h4 { margin: 1rem 0 0.4rem; }
-  details ul { padding-left: 1.1rem; margin: 0 0 1rem; }
-  details li { margin-bottom: 0.4rem; }
-  .nota { margin-top: 4rem; font-size: 0.87rem; }
-  @media (max-width: 560px) { .filas > li, .fila { grid-template-columns: 1fr; gap: 0.25rem; } }
-  @media print { summary, .nota { display: none; } }
+  .titular { font-size: 1.15rem; font-weight: 600; margin: 0; }
+  .foto { width: 132px; height: 132px; border-radius: 50%; object-fit: cover; object-position: 50% 12%; float: right; margin: 0 0 1rem 1.5rem; border: 3px solid var(--accent); }
+  .cabecera::after { content: ''; display: block; clear: both; }
+  .items { padding-left: 1.2rem; }
+  .items li { margin-bottom: 0.35rem; }
+  .cabecera > p { margin: 0.25rem 0; }
+  .resumen { margin-top: 1rem !important; }
+  .enlaces { display: flex; gap: 1rem; list-style: none; padding: 0; margin: 0.5rem 0; }
+  section { margin-top: 2.5rem; }
+  h2 { border-bottom: 1px solid var(--line); padding-bottom: 0.3rem; }
+  .linea { list-style: none; padding: 0; margin: 0; }
+  .puesto { position: relative; padding: 0 0 1.5rem 1.4rem; border-left: 2px solid var(--accent); }
+  .puesto::before { content: ''; position: absolute; left: -6px; top: 0.45rem; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
+  .puesto h3 { margin: 0.1rem 0 0; font-size: 1.1rem; }
+  .puesto p { margin: 0.35rem 0; }
+  .meta { margin: 0 !important; font-size: 0.85rem; }
+  .periodo { font-style: italic; color: var(--accent); }
+  .empresa { color: var(--accent); font-weight: 600; margin-top: 0 !important; }
+  .bloque ul, .proyectos { padding-left: 1.2rem; }
+  .bloque li, .proyectos li { margin-bottom: 0.35rem; }
+  .grupo { margin-bottom: 1rem; }
+  .grupo h3 { margin: 0 0 0.4rem; font-size: 1rem; }
+  .dos { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0 2rem; }
+  .simple { list-style: none; padding: 0; }
+  @media print {
+    .nota { display: none; }
+    section { margin-top: 1.25rem; }
+    .puesto { break-inside: avoid; }
+  }
 </style>

@@ -107,20 +107,18 @@ const tx = t[lang];
 </script>
 
 <style>
-  .calendario { max-width: 300px; }
+  .calendario { max-width: 360px; }
   .cabecera { display: flex; align-items: center; justify-content: space-between; }
-  .cabecera button { font: inherit; width: 1.9rem; height: 1.9rem; border-radius: var(--radius); border: 0; background: none; color: var(--muted); cursor: pointer; }
-  .cabecera button:hover { background: var(--panel); color: var(--fg); }
-  .mes { margin: 0; font-weight: 500; }
+  .cabecera button { font: inherit; font-size: 1.3rem; width: 2.2rem; height: 2.2rem; border-radius: 50%; border: 1px solid var(--line); background: var(--bg); color: var(--fg); cursor: pointer; }
+  .mes { margin: 0; font-weight: 600; }
   .mes::first-letter { text-transform: uppercase; }
-  .semana, .dias { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; }
+  .semana, .dias { display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.25rem; text-align: center; }
   .semana { margin: 0.75rem 0 0.25rem; font-size: 0.8rem; color: var(--muted); }
-  .dias :global(button) { font: inherit; font-size: 0.87rem; aspect-ratio: 1; border-radius: var(--radius); border: 0; background: none; color: var(--muted); cursor: pointer; font-variant-numeric: tabular-nums; }
-  .dias :global(button:hover) { background: var(--panel); color: var(--fg); }
-  .dias :global(button.con-post) { color: var(--accent); font-weight: 600; }
-  .dias :global(button[aria-pressed='true']) { background: var(--accent); color: #fff; }
-  .seleccion { margin-top: 1rem; }
-  .seleccion p { margin: 0 0 0.25rem; color: var(--muted); font-size: 0.87rem; }
+  .dias :global(button) { font: inherit; font-size: 0.9rem; aspect-ratio: 1; border-radius: 8px; border: 1px solid transparent; background: none; color: var(--muted); cursor: pointer; font-variant-numeric: tabular-nums; }
+  .dias :global(button.con-post) { color: var(--fg); font-weight: 700; border-color: var(--accent); background: color-mix(in srgb, var(--accent) 15%, transparent); }
+  .dias :global(button[aria-pressed='true']) { background: var(--accent); color: var(--bg); }
+  .seleccion { margin-top: 0.75rem; border-top: 1px solid var(--line); padding-top: 0.5rem; }
+  .seleccion p { margin: 0 0 0.25rem; font-size: 0.85rem; }
   .seleccion ul { margin: 0; padding-left: 1.1rem; }
   .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 </style>

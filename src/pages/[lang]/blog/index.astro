@@ -17,23 +17,34 @@ const url = (id: string) => `/${lang}/blog/${slugDe(id)}/`;
 <Base lang={lang} titulo={tx.titulo} descripcion={tx.intro} alterna={`/${otro(lang)}/blog/`}>
   <h1>{tx.titulo}</h1>
   <p class="muted">{tx.intro}</p>
-
-  <section class="bloque">
+  <div class="layout">
     <Calendario lang={lang} posts={posts.map((p) => ({ dia: claveDia(p.data.fecha), titulo: p.data.titulo, url: url(p.id) }))} />
-  </section>
-
-  <section class="bloque">
-    <h2>{tx.todos}</h2>
-    {posts.length === 0 && <p class="muted">{tx.vacio}</p>}
-    <ul class="items">
-      {posts.map((p) => (
-        <li>
-          <a href={url(p.id)}>
-            <span class="t">{p.data.titulo}</span>
-            <span class="d"><time datetime={claveDia(p.data.fecha)}>{fechaLarga(p.data.fecha, lang)}</time> · {p.data.resumen}</span>
-          </a>
-        </li>
-      ))}
-    </ul>
-  </section>
+    <section aria-labelledby="todos">
+      <h2 id="todos">{tx.todos}</h2>
+      {posts.length === 0 && <p>{tx.vacio}</p>}
+      <ul class="lista">
+        {
+          posts.map((p) => (
+            <li>
+              <a href={url(p.id)}>{p.data.titulo}</a>
+              <p class="muted">
+                <time datetime={claveDia(p.data.fecha)}>{fechaLarga(p.data.fecha, lang)}</time> · {p.data.resumen}
+              </p>
+              <ul class="chips">{p.data.etiquetas.map((e) => <li>{e}</li>)}</ul>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+  </div>
 </Base>
+
+<style>
+  .layout { display: grid; grid-template-columns: minmax(260px, 340px) 1fr; gap: 2rem; align-items: start; margin-top: 1.5rem; }
+  @media (max-width: 720px) { .layout { grid-template-columns: 1fr; } }
+  .layout h2 { margin-top: 0; }
+  .lista { list-style: none; padding: 0; }
+  .lista > li { margin-bottom: 1.5rem; }
+  .lista > li > a { font-weight: 600; font-size: 1.1rem; }
+  .lista p { margin: 0.15rem 0 0.4rem; }
+</style>

@@ -3,7 +3,7 @@ import { getCollection } from 'astro:content';
 import { Image } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import foto from '../../assets/foto-perfil.jpg';
-import { t, pathsIdioma, otro, slugDe, type Lang } from '../../i18n';
+import { t, pathsIdioma, slugDe, type Lang } from '../../i18n';
 import { cv } from '../../data/cv';
 import { fechaLarga } from '../../data/fechas';
 
@@ -13,58 +13,43 @@ const tx = t[lang];
 const perfil = cv[lang];
 const posts = (await getCollection('blog', (p) => p.id.startsWith(`${lang}/`)))
   .sort((a, b) => b.data.fecha.valueOf() - a.data.fecha.valueOf())
-  .slice(0, 5);
-const apps = (await getCollection('portafolio', (a) => a.id.startsWith(`${lang}/`))).sort((a, b) => a.data.orden - b.data.orden);
+  .slice(0, 3);
 ---
 
-<Base lang={lang} titulo={perfil.titular} descripcion={perfil.resumen} alterna={`/${otro(lang)}/`}>
-  <section class="quien">
-    <Image src={foto} alt={tx.inicio.foto} width={240} class="foto" loading="eager" />
-    <div>
-      <h1>{perfil.nombre}</h1>
-      <p class="muted">{perfil.titular}</p>
-    </div>
+<Base lang={lang} titulo={perfil.titular} descripcion={perfil.resumen} alterna={`/${lang === 'es' ? 'en' : 'es'}/`}>
+  <section class="hero">
+    <Image src={foto} alt={t[lang].cv.foto} width={360} class="foto" loading="eager" />
+    <p class="muted">{tx.inicio.hola}</p>
+    <h1>{perfil.nombre}</h1>
+    <p class="titular">{perfil.titular}</p>
+    <p>{perfil.resumen}</p>
+    <p class="acciones">
+      <a class="btn primary" href={`/${lang}/portafolio/`}>{tx.inicio.verPortafolio}</a>
+      <a class="btn" href={`/${lang}/blog/`}>{tx.inicio.leerBlog}</a>
+    </p>
   </section>
 
-  <section class="bio">
-    {tx.inicio.bio.map((p) => <p>{p}</p>)}
-    <p><a href={`/${lang}/cv/`}>{tx.inicio.verPerfil}</a></p>
-  </section>
-
-  <section class="bloque">
-    <h2>{tx.inicio.trabajo}</h2>
-    <ul class="items">
-      {apps.map((a) => (
-        <li>
-          <a href={`/${lang}/portafolio/${slugDe(a.id)}/`}>
-            <span class="t">{a.data.titulo}</span>
-            <span class="d">{a.data.resumen}</span>
-          </a>
-        </li>
-      ))}
-    </ul>
-  </section>
-
-  <section class="bloque">
-    <h2>{tx.inicio.ultimos}</h2>
-    {posts.length === 0 && <p class="muted">{tx.blog.vacio}</p>}
-    <ul class="items">
-      {posts.map((p) => (
-        <li>
-          <a href={`/${lang}/blog/${slugDe(p.id)}/`}>
-            <span class="t">{p.data.titulo}</span>
-            <span class="d">{fechaLarga(p.data.fecha, lang)}</span>
-          </a>
-        </li>
-      ))}
-    </ul>
-    {posts.length > 0 && <p class="mas"><a href={`/${lang}/blog/`}>{tx.inicio.leerBlog}</a></p>}
-  </section>
+  {
+    posts.length > 0 && (
+      <section>
+        <h2>{tx.inicio.ultimos}</h2>
+        <ul class="posts">
+          {posts.map((p) => (
+            <li>
+              <a href={`/${lang}/blog/${slugDe(p.id)}/`}>{p.data.titulo}</a>
+              <span class="muted"> · {fechaLarga(p.data.fecha, lang)}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
 </Base>
 
 <style>
-  .quien { display: flex; align-items: center; gap: 1.1rem; margin-bottom: 2.5rem; }
-  .foto { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; object-position: 50% 30%; }
-  .quien p { margin: 0; }
-  .mas { margin-top: 1.25rem; }
+  .hero { margin: 2rem 0 3rem; }
+  .foto { width: 160px; height: 160px; border-radius: 50%; object-fit: cover; object-position: 50% 12%; border: 3px solid var(--accent); margin-bottom: 1rem; }
+  .titular { font-size: 1.15rem; font-weight: 600; }
+  .acciones { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.5rem; }
+  .posts { padding-left: 1.1rem; }
 </style>

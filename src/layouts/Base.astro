@@ -1,7 +1,6 @@
 ---
 import '../styles/global.css';
 import { t, otro, type Lang } from '../i18n';
-import { cv } from '../data/cv';
 
 interface Props {
   lang: Lang;
@@ -17,10 +16,12 @@ const l2 = otro(lang);
 const destino = alterna ?? `/${l2}/`;
 const actual = Astro.url.pathname;
 const nav = [
+  { href: `/${lang}/`, texto: tx.nav.inicio },
   { href: `/${lang}/cv/`, texto: tx.nav.cv },
   { href: `/${lang}/portafolio/`, texto: tx.nav.portafolio },
   { href: `/${lang}/blog/`, texto: tx.nav.blog },
 ];
+const activo = (href: string) => (href === `/${lang}/` ? actual === href : actual.startsWith(href));
 ---
 
 <!doctype html>
@@ -36,32 +37,34 @@ const nav = [
     {descripcion && <meta property="og:description" content={descripcion} />}
   </head>
   <body>
-    <header class="wrap barra">
-      <a class="inicio" href={`/${lang}/`}>Andres Cortes</a>
-      <nav aria-label="Principal">
-        {nav.map((n) => <a href={n.href} aria-current={actual.startsWith(n.href) ? 'page' : undefined}>{n.texto}</a>)}
-        <a href={destino} hreflang={l2} lang={l2} title={tx.cambiar}>{l2.toUpperCase()}</a>
-      </nav>
+    <header class="site-header">
+      <div class="wrap bar">
+        <a class="marca" href={`/${lang}/`}>Andres Cortes</a>
+        <nav aria-label={tx.nav.inicio}>
+          {nav.map((n) => <a href={n.href} aria-current={activo(n.href) ? 'page' : undefined}>{n.texto}</a>)}
+          <a class="idioma" href={destino} hreflang={l2} lang={l2}>{tx.cambiar}</a>
+        </nav>
+      </div>
     </header>
     <main class="wrap">
       <slot />
     </main>
-    <footer class="wrap pie muted">
-      {cv[lang].enlaces.map((e) => <a href={e.url} rel="me noopener">{e.texto}</a>)}
-      <span>© {new Date().getFullYear()} · Cali, Colombia</span>
+    <footer class="wrap site-footer muted">
+      <p>© {new Date().getFullYear()} Andres Cortes · {tx.pie}</p>
     </footer>
   </body>
 </html>
 
 <style>
-  .barra { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding-top: 2.5rem; padding-bottom: 4rem; }
-  .inicio { text-decoration: none; font-weight: 500; }
-  nav { display: flex; gap: 1.25rem; }
+  .site-header { border-bottom: 1px solid var(--line); margin-bottom: 2rem; }
+  .bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; padding-top: 0.9rem; padding-bottom: 0.9rem; }
+  .marca { font-weight: 700; text-decoration: none; color: var(--fg); }
+  nav { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; }
   nav a { text-decoration: none; color: var(--muted); }
-  nav a:hover, nav a[aria-current='page'] { color: var(--fg); }
-  .pie { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; padding-top: 6rem; padding-bottom: 3rem; font-size: 0.9rem; }
-  .pie a { text-decoration: none; }
-  .pie a:hover { color: var(--fg); }
-  .pie span { margin-left: auto; }
-  @media print { .barra, .pie { display: none; } }
+  nav a[aria-current='page'] { color: var(--fg); font-weight: 600; }
+  .idioma { border: 1px solid var(--line); border-radius: 999px; padding: 0 0.6rem; }
+  .site-footer { margin-top: 4rem; padding-bottom: 2rem; font-size: 0.85rem; }
+  @media print {
+    .site-header, .site-footer { display: none; }
+  }
 </style>
