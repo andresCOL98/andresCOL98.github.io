@@ -1,0 +1,33 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../../layouts/Base.astro';
+import Galeria from '../../../components/Galeria.astro';
+import { t, otro, slugDe, type Lang } from '../../../i18n';
+
+export async function getStaticPaths() {
+  const apps = await getCollection('portafolio');
+  const ids = new Set(apps.map((a) => a.id));
+  return apps.map((app) => {
+    const [lang] = app.id.split('/') as [Lang];
+    const slug = slugDe(app.id);
+    const par = `${otro(lang)}/${slug}`;
+    return { params: { lang, slug }, props: { app, alterna: ids.has(par) ? `/${par.replace('/', '/portafolio/')}/` : undefined } };
+  });
+}
+
+const { app, alterna } = Astro.props;
+const lang = Astro.params.lang as Lang;
+const tx = t[lang].portafolio;
+const { Content } = await render(app);
+---
+
+<Base lang={lang} titulo={app.data.titulo} descripcion={app.data.resumen} alterna={alterna ?? `/${otro(lang)}/portafolio/`}>
+  <p><a href={`/${lang}/portafolio/`}>{tx.volver}</a></p>
+  <h1>{app.data.titulo}</h1>
+  <p class="muted">{app.data.empresa} · {app.data.periodo}</p>
+  <p><strong>{tx.rol}:</strong> {app.data.rol}</p>
+  <ul class="chips" aria-label={tx.stack}>{app.data.stack.map((s) => <li>{s}</li>)}</ul>
+  {app.data.enlace && <p><a href={app.data.enlace} rel="noopener">{tx.enlace} ↗</a></p>}
+  <Galeria lang={lang} imagenes={app.data.imagenes} />
+  <article class="contenido"><Content /></article>
+</Base>

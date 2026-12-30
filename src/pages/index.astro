@@ -1,0 +1,20 @@
+---
+// La raíz redirige al idioma del navegador: inglés si el navegador está en inglés, español en otro caso.
+---
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Andrés Cortés</title>
+    <link rel="alternate" hreflang="es" href="/es/" />
+    <link rel="alternate" hreflang="en" href="/en/" />
+    <meta http-equiv="refresh" content="0; url=/es/" />
+    <script is:inline>
+      location.replace((navigator.language || '').toLowerCase().startsWith('en') ? '/en/' : '/es/');
+    </script>
+  </head>
+  <body>
+    <p><a href="/es/">Español</a> · <a href="/en/">English</a></p>
+  </body>
+</html>

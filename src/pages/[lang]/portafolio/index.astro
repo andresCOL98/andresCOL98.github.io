@@ -1,0 +1,39 @@
+---
+import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
+import Base from '../../../layouts/Base.astro';
+import { t, pathsIdioma, otro, slugDe, type Lang } from '../../../i18n';
+
+export const getStaticPaths = pathsIdioma;
+const lang = Astro.params.lang as Lang;
+const tx = t[lang].portafolio;
+const apps = (await getCollection('portafolio', (a) => a.id.startsWith(`${lang}/`))).sort(
+  (a, b) => a.data.orden - b.data.orden,
+);
+---
+
+<Base lang={lang} titulo={tx.titulo} descripcion={tx.intro} alterna={`/${otro(lang)}/portafolio/`}>
+  <h1>{tx.titulo}</h1>
+  <p class="muted">{tx.intro}</p>
+  {apps.length === 0 && <p>{tx.vacio}</p>}
+  <ul class="grid">
+    {
+      apps.map((a) => (
+        <li class="card">
+          {a.data.imagenes[0] && <Image src={a.data.imagenes[0].src} alt={a.data.imagenes[0].alt} width={640} />}
+          <h2><a href={`/${lang}/portafolio/${slugDe(a.id)}/`}>{a.data.titulo}</a></h2>
+          <p class="muted">{a.data.empresa} · {a.data.periodo}</p>
+          <p>{a.data.resumen}</p>
+          <ul class="chips">{a.data.stack.map((s) => <li>{s}</li>)}</ul>
+        </li>
+      ))
+    }
+  </ul>
+</Base>
+
+<style>
+  .grid { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1rem; margin-top: 1.5rem; }
+  .grid img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 6px; }
+  .grid h2 { font-size: 1.15rem; margin: 0.75rem 0 0.1rem; }
+  .grid p { margin: 0.25rem 0 0.75rem; }
+</style>

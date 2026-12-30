@@ -1,0 +1,83 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { t, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+  imagenes: { src: ImageMetadata; alt: string }[];
+}
+const { lang, imagenes } = Astro.props;
+const tx = t[lang].portafolio;
+---
+
+{
+  imagenes.length > 0 && (
+    <div class="galeria" data-galeria>
+      <ul class="miniaturas">
+        {imagenes.map((img, i) => (
+          <li>
+            <button type="button" data-abrir={i} aria-label={`${tx.imagen} ${i + 1} ${tx.de} ${imagenes.length}: ${img.alt}`}>
+              <Image src={img.src} alt={img.alt} width={480} />
+            </button>
+          </li>
+        ))}
+      </ul>
+      <dialog class="visor" aria-label={tx.imagen}>
+        {imagenes.map((img, i) => (
+          <figure data-foto={i} hidden>
+            <Image src={img.src} alt={img.alt} width={1600} loading="lazy" />
+            <figcaption>
+              {i + 1} {tx.de} {imagenes.length} · {img.alt}
+            </figcaption>
+          </figure>
+        ))}
+        <div class="controles">
+          <button type="button" data-paso="-1">{tx.anterior}</button>
+          <button type="button" data-cerrar>{tx.cerrar}</button>
+          <button type="button" data-paso="1">{tx.siguiente}</button>
+        </div>
+      </dialog>
+    </div>
+  )
+}
+
+<script>
+  for (const galeria of document.querySelectorAll<HTMLElement>('[data-galeria]')) {
+    const visor = galeria.querySelector('dialog')!;
+    const fotos = [...galeria.querySelectorAll<HTMLElement>('[data-foto]')];
+    let actual = 0;
+    const mostrar = (i: number) => {
+      actual = (i + fotos.length) % fotos.length;
+      fotos.forEach((f, k) => (f.hidden = k !== actual));
+    };
+    galeria.querySelectorAll<HTMLElement>('[data-abrir]').forEach((b) =>
+      b.addEventListener('click', () => {
+        mostrar(Number(b.dataset.abrir));
+        visor.showModal();
+      }),
+    );
+    galeria.querySelectorAll<HTMLElement>('[data-paso]').forEach((b) =>
+      b.addEventListener('click', () => mostrar(actual + Number(b.dataset.paso))),
+    );
+    galeria.querySelector('[data-cerrar]')!.addEventListener('click', () => visor.close());
+    visor.addEventListener('click', (e) => { if (e.target === visor) visor.close(); });
+    visor.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') mostrar(actual + 1);
+      if (e.key === 'ArrowLeft') mostrar(actual - 1);
+    });
+  }
+</script>
+
+<style>
+  .miniaturas { list-style: none; padding: 0; margin: 1.5rem 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 0.75rem; }
+  .miniaturas button { padding: 0; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; cursor: zoom-in; background: none; display: block; width: 100%; }
+  .miniaturas img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+  .visor { max-width: min(1100px, 95vw); width: 100%; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); color: var(--fg); padding: 1rem; }
+  .visor::backdrop { background: rgb(0 0 0 / 0.7); }
+  .visor figure { margin: 0; }
+  .visor img { display: block; margin: 0 auto; max-height: 75vh; width: auto; }
+  .visor figcaption { text-align: center; color: var(--muted); font-size: 0.9rem; margin-top: 0.5rem; }
+  .controles { display: flex; justify-content: space-between; gap: 0.5rem; margin-top: 0.75rem; }
+  .controles button { font: inherit; padding: 0.4rem 0.9rem; border-radius: var(--radius); border: 1px solid var(--line); background: var(--bg); color: var(--fg); cursor: pointer; }
+</style>

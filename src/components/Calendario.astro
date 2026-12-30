@@ -1,0 +1,124 @@
+---
+import { t, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+  /** Un elemento por post: día (AAAA-MM-DD), título y URL. */
+  posts: { dia: string; titulo: string; url: string }[];
+}
+const { lang, posts } = Astro.props;
+const tx = t[lang];
+---
+
+<section class="calendario card" data-calendario data-lang={lang} data-posts={JSON.stringify(posts)} data-prefijo={tx.blog.delDia} aria-labelledby="cal-titulo">
+  <h2 id="cal-titulo" class="visually-hidden">{tx.blog.calendario}</h2>
+  <div class="cabecera">
+    <button type="button" data-mes="-1" aria-label={tx.blog.mesAnterior}>‹</button>
+    <p class="mes" data-titulo aria-live="polite"></p>
+    <button type="button" data-mes="1" aria-label={tx.blog.mesSiguiente}>›</button>
+  </div>
+  <div class="semana" aria-hidden="true">{tx.dias.map((d) => <span>{d}</span>)}</div>
+  <div class="dias" data-dias></div>
+  <div class="seleccion" data-seleccion hidden>
+    <p class="muted" data-etiqueta></p>
+    <ul data-lista></ul>
+    <p class="muted" data-ninguno hidden>{tx.blog.ninguno}</p>
+  </div>
+</section>
+
+<script>
+  type Post = { dia: string; titulo: string; url: string };
+
+  for (const cal of document.querySelectorAll<HTMLElement>('[data-calendario]')) {
+    const lang = cal.dataset.lang ?? 'es';
+    const posts: Post[] = JSON.parse(cal.dataset.posts ?? '[]');
+    const porDia = new Map<string, Post[]>();
+    for (const p of posts) porDia.set(p.dia, [...(porDia.get(p.dia) ?? []), p]);
+
+    const titulo = cal.querySelector<HTMLElement>('[data-titulo]')!;
+    const dias = cal.querySelector<HTMLElement>('[data-dias]')!;
+    const seleccion = cal.querySelector<HTMLElement>('[data-seleccion]')!;
+    const etiqueta = cal.querySelector<HTMLElement>('[data-etiqueta]')!;
+    const lista = cal.querySelector<HTMLElement>('[data-lista]')!;
+    const ninguno = cal.querySelector<HTMLElement>('[data-ninguno]')!;
+    const fmtMes = new Intl.DateTimeFormat(lang, { month: 'long', year: 'numeric', timeZone: 'UTC' });
+    const fmtDia = new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+    const prefijo = cal.dataset.prefijo ?? '';
+
+    // Empieza en el mes del post más reciente; si no hay posts, en el mes actual.
+    const ultimo = posts.map((p) => p.dia).sort().at(-1);
+    const base = ultimo ? new Date(`${ultimo}T00:00:00Z`) : new Date();
+    let anio = base.getUTCFullYear();
+    let mes = base.getUTCMonth();
+
+    const elegir = (clave: string, boton: HTMLButtonElement) => {
+      dias.querySelectorAll('[aria-pressed="true"]').forEach((b) => b.setAttribute('aria-pressed', 'false'));
+      boton.setAttribute('aria-pressed', 'true');
+      const delDia = porDia.get(clave) ?? [];
+      etiqueta.textContent = `${prefijo} ${fmtDia.format(new Date(`${clave}T00:00:00Z`))}`;
+      lista.replaceChildren(
+        ...delDia.map((p) => {
+          const li = document.createElement('li');
+          const a = document.createElement('a');
+          a.href = p.url;
+          a.textContent = p.titulo;
+          li.append(a);
+          return li;
+        }),
+      );
+      ninguno.hidden = delDia.length > 0;
+      seleccion.hidden = false;
+    };
+
+    const pintar = () => {
+      titulo.textContent = fmtMes.format(new Date(Date.UTC(anio, mes, 1)));
+      const primero = (new Date(Date.UTC(anio, mes, 1)).getUTCDay() + 6) % 7; // lunes = 0
+      const total = new Date(Date.UTC(anio, mes + 1, 0)).getUTCDate();
+      const celdas: HTMLElement[] = [];
+      for (let i = 0; i < primero; i++) celdas.push(document.createElement('span'));
+      for (let d = 1; d <= total; d++) {
+        const clave = `${anio}-${String(mes + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = String(d);
+        b.setAttribute('aria-pressed', 'false');
+        const n = porDia.get(clave)?.length ?? 0;
+        if (n > 0) {
+          b.classList.add('con-post');
+          b.setAttribute('aria-label', `${d}: ${n} post${n > 1 ? 's' : ''}`);
+        }
+        b.addEventListener('click', () => elegir(clave, b));
+        celdas.push(b);
+      }
+      dias.replaceChildren(...celdas);
+      seleccion.hidden = true;
+    };
+
+    cal.querySelectorAll<HTMLElement>('[data-mes]').forEach((b) =>
+      b.addEventListener('click', () => {
+        mes += Number(b.dataset.mes);
+        if (mes < 0) { mes = 11; anio--; }
+        if (mes > 11) { mes = 0; anio++; }
+        pintar();
+      }),
+    );
+    pintar();
+  }
+</script>
+
+<style>
+  .calendario { max-width: 360px; }
+  .cabecera { display: flex; align-items: center; justify-content: space-between; }
+  .cabecera button { font: inherit; font-size: 1.3rem; width: 2.2rem; height: 2.2rem; border-radius: 50%; border: 1px solid var(--line); background: var(--bg); color: var(--fg); cursor: pointer; }
+  .mes { margin: 0; font-weight: 600; }
+  .mes::first-letter { text-transform: uppercase; }
+  .semana, .dias { display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.25rem; text-align: center; }
+  .semana { margin: 0.75rem 0 0.25rem; font-size: 0.8rem; color: var(--muted); }
+  .dias :global(button) { font: inherit; font-size: 0.9rem; aspect-ratio: 1; border-radius: 8px; border: 1px solid transparent; background: none; color: var(--muted); cursor: pointer; font-variant-numeric: tabular-nums; }
+  .dias :global(button.con-post) { color: var(--fg); font-weight: 700; border-color: var(--accent); background: color-mix(in srgb, var(--accent) 15%, transparent); }
+  .dias :global(button[aria-pressed='true']) { background: var(--accent); color: var(--bg); }
+  .seleccion { margin-top: 0.75rem; border-top: 1px solid var(--line); padding-top: 0.5rem; }
+  .seleccion p { margin: 0 0 0.25rem; font-size: 0.85rem; }
+  .seleccion ul { margin: 0; padding-left: 1.1rem; }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+</style>

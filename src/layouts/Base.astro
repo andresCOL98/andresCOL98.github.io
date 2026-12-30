@@ -1,0 +1,70 @@
+---
+import '../styles/global.css';
+import { t, otro, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+  titulo: string;
+  descripcion?: string;
+  /** Ruta equivalente en el otro idioma. Si no existe, el selector lleva al inicio de ese idioma. */
+  alterna?: string;
+}
+
+const { lang, titulo, descripcion = '', alterna } = Astro.props;
+const tx = t[lang];
+const l2 = otro(lang);
+const destino = alterna ?? `/${l2}/`;
+const actual = Astro.url.pathname;
+const nav = [
+  { href: `/${lang}/`, texto: tx.nav.inicio },
+  { href: `/${lang}/cv/`, texto: tx.nav.cv },
+  { href: `/${lang}/portafolio/`, texto: tx.nav.portafolio },
+  { href: `/${lang}/blog/`, texto: tx.nav.blog },
+];
+const activo = (href: string) => (href === `/${lang}/` ? actual === href : actual.startsWith(href));
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{titulo} · Andrés Cortés</title>
+    {descripcion && <meta name="description" content={descripcion} />}
+    <link rel="alternate" hreflang={l2} href={new URL(destino, Astro.site)} />
+    <meta property="og:title" content={titulo} />
+    {descripcion && <meta property="og:description" content={descripcion} />}
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="wrap bar">
+        <a class="marca" href={`/${lang}/`}>Andrés Cortés</a>
+        <nav aria-label={tx.nav.inicio}>
+          {nav.map((n) => <a href={n.href} aria-current={activo(n.href) ? 'page' : undefined}>{n.texto}</a>)}
+          <a class="idioma" href={destino} hreflang={l2} lang={l2}>{tx.cambiar}</a>
+        </nav>
+      </div>
+    </header>
+    <main class="wrap">
+      <slot />
+    </main>
+    <footer class="wrap site-footer muted">
+      <p>© {new Date().getFullYear()} Andrés Cortés · {tx.pie}</p>
+    </footer>
+  </body>
+</html>
+
+<style>
+  .site-header { border-bottom: 1px solid var(--line); margin-bottom: 2rem; }
+  .bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; padding-top: 0.9rem; padding-bottom: 0.9rem; }
+  .marca { font-weight: 700; text-decoration: none; color: var(--fg); }
+  nav { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; }
+  nav a { text-decoration: none; color: var(--muted); }
+  nav a[aria-current='page'] { color: var(--fg); font-weight: 600; }
+  .idioma { border: 1px solid var(--line); border-radius: 999px; padding: 0 0.6rem; }
+  .site-footer { margin-top: 4rem; padding-bottom: 2rem; font-size: 0.85rem; }
+  @media print {
+    .site-header, .site-footer { display: none; }
+  }
+</style>
