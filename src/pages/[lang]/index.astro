@@ -13,91 +13,58 @@ const tx = t[lang];
 const perfil = cv[lang];
 const posts = (await getCollection('blog', (p) => p.id.startsWith(`${lang}/`)))
   .sort((a, b) => b.data.fecha.valueOf() - a.data.fecha.valueOf())
-  .slice(0, 3);
+  .slice(0, 5);
 const apps = (await getCollection('portafolio', (a) => a.id.startsWith(`${lang}/`))).sort((a, b) => a.data.orden - b.data.orden);
 ---
 
 <Base lang={lang} titulo={perfil.titular} descripcion={perfil.resumen} alterna={`/${otro(lang)}/`}>
-  <section class="hero">
-    <div class="texto">
-      <p class="etiqueta">{perfil.titular}</p>
-      <h1>Andres <span class="it">Camilo</span> Cortes</h1>
-      <p class="intro">{tx.inicio.intro}</p>
-      <p class="acciones">
-        <a class="btn primary" href={`/${lang}/portafolio/`}>{tx.inicio.verPortafolio} →</a>
-        <a class="btn" href={`/${lang}/cv/`}>{tx.inicio.verPerfil}</a>
-      </p>
+  <section class="quien">
+    <Image src={foto} alt={tx.inicio.foto} width={240} class="foto" loading="eager" />
+    <div>
+      <h1>{perfil.nombre}</h1>
+      <p class="muted">{perfil.titular}</p>
     </div>
-    <figure class="retrato">
-      <Image src={foto} alt={tx.cv.foto} width={520} loading="eager" />
-      <figcaption class="mono muted"><span>Fig. 01</span><span>{tx.inicio.foto}</span></figcaption>
-    </figure>
   </section>
 
-  <section class="seccion">
-    <h2 class="riel"><b>01</b>{tx.inicio.ahora}</h2>
-    <ol class="ahora">{tx.inicio.ahoraItems.map((i) => <li>{i}</li>)}</ol>
+  <section class="bio">
+    {tx.inicio.bio.map((p) => <p>{p}</p>)}
+    <p><a href={`/${lang}/cv/`}>{tx.inicio.verPerfil}</a></p>
   </section>
 
-  <section class="seccion">
-    <h2 class="riel"><b>02</b>{tx.inicio.trabajo}</h2>
-    <ul class="indice">
-      {
-        apps.map((a, i) => (
-          <li>
-            <a href={`/${lang}/portafolio/${slugDe(a.id)}/`}>
-              <span class="mono num">{String(i + 1).padStart(2, '0')}</span>
-              <span class="tit">{a.data.titulo}</span>
-              <span class="res muted">{a.data.resumen}</span>
-              <span class="mono muted per">{a.data.periodo}</span>
-            </a>
-          </li>
-        ))
-      }
+  <section class="bloque">
+    <h2>{tx.inicio.trabajo}</h2>
+    <ul class="items">
+      {apps.map((a) => (
+        <li>
+          <a href={`/${lang}/portafolio/${slugDe(a.id)}/`}>
+            <span class="t">{a.data.titulo}</span>
+            <span class="d">{a.data.resumen}</span>
+          </a>
+        </li>
+      ))}
     </ul>
   </section>
 
-  <section class="seccion">
-    <h2 class="riel"><b>03</b>{tx.inicio.ultimos}</h2>
-    <div>
-      {posts.length === 0 && <p class="muted">{tx.blog.vacio}</p>}
-      <ul class="indice">
-        {posts.map((p) => (
-          <li>
-            <a href={`/${lang}/blog/${slugDe(p.id)}/`}>
-              <span class="mono muted num">{fechaLarga(p.data.fecha, lang)}</span>
-              <span class="tit">{p.data.titulo}</span>
-            </a>
-          </li>
-        ))}
-      </ul>
-      <p><a class="mono" href={`/${lang}/blog/`}>{tx.inicio.leerBlog} →</a></p>
-    </div>
+  <section class="bloque">
+    <h2>{tx.inicio.ultimos}</h2>
+    {posts.length === 0 && <p class="muted">{tx.blog.vacio}</p>}
+    <ul class="items">
+      {posts.map((p) => (
+        <li>
+          <a href={`/${lang}/blog/${slugDe(p.id)}/`}>
+            <span class="t">{p.data.titulo}</span>
+            <span class="d">{fechaLarga(p.data.fecha, lang)}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+    {posts.length > 0 && <p class="mas"><a href={`/${lang}/blog/`}>{tx.inicio.leerBlog}</a></p>}
   </section>
 </Base>
 
 <style>
-  .hero { display: grid; grid-template-columns: 1fr 300px; gap: 3rem; align-items: end; padding: 3rem 0 4rem; }
-  @media (max-width: 760px) { .hero { grid-template-columns: 1fr; } .retrato { max-width: 240px; order: -1; } }
-  h1 { font-size: clamp(3rem, 8.5vw, 6.2rem); line-height: 0.95; margin: 1.25rem 0 1.5rem; }
-  .it { font-style: italic; color: var(--accent); }
-  .intro { font-size: 1.2rem; max-width: 36ch; margin: 0; }
-  .acciones { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2rem; }
-  .retrato { margin: 0; }
-  .retrato img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; filter: grayscale(1) contrast(1.05); transition: filter 0.4s; }
-  .retrato:hover img { filter: none; }
-  .retrato figcaption { display: flex; justify-content: space-between; border-top: 1px solid var(--fg); margin-top: 0.6rem; padding-top: 0.4rem; }
-  .ahora { margin: 0; padding: 0; list-style: none; counter-reset: a; }
-  .ahora li { counter-increment: a; padding: 0.15rem 0 0.9rem; font-size: 1.1rem; max-width: 60ch; }
-  .ahora li::before { content: '→ '; color: var(--accent); font-family: var(--mono); }
-  .indice { list-style: none; padding: 0; margin: 0; }
-  .indice li { border-bottom: 1px solid var(--line); }
-  .indice li:first-child { border-top: 1px solid var(--line); }
-  .indice a { display: grid; grid-template-columns: 6rem 1fr auto; gap: 0.2rem 1.5rem; align-items: baseline; padding: 1rem 0; text-decoration: none; transition: padding 0.2s; }
-  .indice a:hover { padding-left: 0.5rem; }
-  .num { color: var(--accent); }
-  .tit { font-family: var(--serif); font-size: 1.7rem; line-height: 1.1; }
-  .res { grid-column: 2; font-size: 0.95rem; }
-  .per { grid-column: 3; grid-row: 1; }
-  @media (max-width: 600px) { .indice a { grid-template-columns: 1fr; } .res, .per { grid-column: 1; grid-row: auto; } }
+  .quien { display: flex; align-items: center; gap: 1.1rem; margin-bottom: 2.5rem; }
+  .foto { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; object-position: 50% 30%; }
+  .quien p { margin: 0; }
+  .mas { margin-top: 1.25rem; }
 </style>

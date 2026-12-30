@@ -23,23 +23,16 @@ const { Content } = await render(post);
 ---
 
 <Base lang={lang} titulo={post.data.titulo} descripcion={post.data.resumen} alterna={alterna ?? `/${otro(lang)}/blog/`}>
-  <p class="volver mono"><a href={`/${lang}/blog/`}>{tx.volver}</a></p>
+  <p><a class="muted volver" href={`/${lang}/blog/`}>{tx.volver}</a></p>
   <article class="prosa">
-    <p class="mono fecha"><time datetime={claveDia(post.data.fecha)}>{fechaLarga(post.data.fecha, lang)}</time></p>
     <h1>{post.data.titulo}</h1>
-    <p class="res">{post.data.resumen}</p>
-    <ul class="chips">{post.data.etiquetas.map((e) => <li>{e}</li>)}</ul>
+    <p class="muted"><time datetime={claveDia(post.data.fecha)}>{fechaLarga(post.data.fecha, lang)}</time></p>
     {post.data.portada && <Image src={post.data.portada} alt="" width={1200} class="portada" />}
     <Content />
   </article>
 </Base>
 
 <style>
-  .volver { margin: 2rem 0 1.5rem; }
-  .volver a { text-decoration: none; color: var(--muted); }
-  .fecha { color: var(--accent); margin: 0; }
-  h1 { font-size: clamp(2.2rem, 5vw, 3.4rem); margin: 0.5rem 0 0.75rem; }
-  .res { font-family: var(--serif); font-style: italic; font-size: 1.35rem; color: var(--muted); margin: 0 0 0.75rem; }
-  .prosa :global(p) { font-size: 1.05rem; }
-  .portada { margin: 2rem 0; border: 1px solid var(--line); }
+  .volver { text-decoration: none; }
+  .portada { margin: 1rem 0 2rem; }
 </style>

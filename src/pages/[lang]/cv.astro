@@ -9,152 +9,128 @@ export const getStaticPaths = pathsIdioma;
 const lang = Astro.params.lang as Lang;
 const tx = t[lang].cv;
 const p = cv[lang];
-const n = (i: number) => String(i).padStart(2, '0');
 ---
 
 <Base lang={lang} titulo={tx.titulo} descripcion={p.resumen} alterna={`/${otro(lang)}/cv/`}>
-  <header class="cabecera">
+  <section class="quien">
+    <Image src={foto} alt={tx.foto} width={240} class="foto" loading="eager" />
     <div>
-      <p class="etiqueta">{tx.titulo}</p>
       <h1>{p.nombre}</h1>
-      <p class="titular">{p.titular}</p>
-      <p class="mono meta">
-        <span>{p.ubicacion}</span>
-        {p.enlaces.map((e) => <a href={e.url} rel="me noopener">{e.texto} ↗</a>)}
-      </p>
-    </div>
-    <Image src={foto} alt={tx.foto} width={260} class="foto" loading="eager" />
-  </header>
-
-  <section class="seccion">
-    <h2 class="riel"><b>{n(1)}</b>{tx.perfil}</h2>
-    <div class="resumen">
-      <p class="lead">{p.resumen}</p>
-      <p class="muted">{p.perfil}</p>
-      <p class="mono muted nota">{tx.imprimir}</p>
+      <p class="muted">{p.titular}</p>
     </div>
   </section>
+  <p>{p.resumen}</p>
+  <p class="muted">{p.ubicacion} · {p.enlaces.map((e, i) => <>{i > 0 && ' · '}<a href={e.url} rel="me noopener">{e.texto}</a></>)}</p>
 
-  <section class="seccion">
-    <h2 class="riel"><b>{n(2)}</b>{tx.experiencia}</h2>
-    <ol class="lista">
-      {
-        p.experiencia.map((e) => (
-          <li class="entrada">
-            <p class="mono fecha">{e.periodo} <span class="muted">· {e.lugar}</span></p>
-            <h3>{e.cargo} <span class="en">— {e.empresa}</span></h3>
-            {e.parrafos.map((x) => <p>{x}</p>)}
-            {e.bloques?.map((b) => (
-              <div class="bloque">
-                <h4>{b.titulo}</h4>
-                <p>{b.intro}</p>
-                <ul>{b.items.map((i) => <li>{i.etiqueta && <strong>{i.etiqueta}. </strong>}{i.texto}</li>)}</ul>
-              </div>
-            ))}
-          </li>
-        ))
-      }
-    </ol>
-  </section>
-
-  <section class="seccion">
-    <h2 class="riel"><b>{n(3)}</b>{tx.personales}</h2>
-    <ol class="lista">
-      {
-        p.proyectosPersonales.map((pr) => (
-          <li class="entrada">
-            <p class="mono fecha">{pr.periodo} <span class="muted">· {pr.rol}</span></p>
-            <h3>{pr.nombre}</h3>
-            <p>{pr.intro}</p>
-            <ul>{pr.items.map((i) => <li>{i.etiqueta && <strong>{i.etiqueta}. </strong>}{i.texto}</li>)}</ul>
-            <ul class="chips">{pr.stack.map((x) => <li>{x}</li>)}</ul>
-          </li>
-        ))
-      }
-    </ol>
-  </section>
-
-  <section class="seccion">
-    <h2 class="riel"><b>{n(4)}</b>{tx.habilidades}</h2>
-    <div class="grupos">
-      {
-        p.habilidades.map((h) => (
+  <section class="bloque">
+    <h2>{tx.experiencia}</h2>
+    <ol class="filas">
+      {p.experiencia.map((e) => (
+        <li>
+          <span class="cuando muted">{e.periodo}</span>
           <div>
-            <h3 class="etiqueta">{h.grupo}</h3>
-            <ul class="simple">{h.items.map((i) => <li>{i}</li>)}</ul>
+            <h3>{e.cargo} <span class="muted">· {e.empresa}</span></h3>
+            <p class="muted lugar">{e.lugar}</p>
+            <p>{e.parrafos[0]}</p>
+            {(e.parrafos.length > 1 || e.bloques) && (
+              <details>
+                <summary>{tx.detalles}</summary>
+                {e.parrafos.slice(1).map((x) => <p>{x}</p>)}
+                {e.bloques?.map((b) => (
+                  <>
+                    <h4>{b.titulo}</h4>
+                    <p>{b.intro}</p>
+                    <ul>{b.items.map((i) => <li>{i.etiqueta && <strong>{i.etiqueta}: </strong>}{i.texto}</li>)}</ul>
+                  </>
+                ))}
+              </details>
+            )}
           </div>
-        ))
-      }
-    </div>
+        </li>
+      ))}
+    </ol>
   </section>
 
-  <section class="seccion">
-    <h2 class="riel"><b>{n(5)}</b>{tx.proyectos}</h2>
-    <ul class="destacados">
-      {p.proyectos.map((i) => <li><strong>{i.etiqueta}.</strong> {i.texto}</li>)}
+  <section class="bloque">
+    <h2>{tx.personales}</h2>
+    <ol class="filas">
+      {p.proyectosPersonales.map((pr) => (
+        <li>
+          <span class="cuando muted">{pr.periodo}</span>
+          <div>
+            <h3>{pr.nombre}</h3>
+            <p class="muted lugar">{pr.rol}</p>
+            <p>{pr.intro}</p>
+            <details>
+              <summary>{tx.detalles}</summary>
+              <ul>{pr.items.map((i) => <li>{i.etiqueta && <strong>{i.etiqueta}: </strong>}{i.texto}</li>)}</ul>
+            </details>
+            <ul class="chips">{pr.stack.map((x) => <li>{x}</li>)}</ul>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="bloque">
+    <h2>{tx.proyectos}</h2>
+    <ul class="items">
+      {p.proyectos.map((i) => <li><span class="t">{i.etiqueta}</span><span class="d">{i.texto}</span></li>)}
     </ul>
   </section>
 
-  <section class="seccion">
-    <h2 class="riel"><b>{n(6)}</b>{tx.educacion}</h2>
-    <ol class="lista">
-      {
-        p.educacion.map((e) => (
-          <li class="entrada">
-            <p class="mono fecha">{e.periodo} <span class="muted">· {e.lugar}</span></p>
-            <h3>{e.titulo} <span class="en">— {e.institucion}</span></h3>
-          </li>
-        ))
-      }
+  <section class="bloque">
+    <h2>{tx.educacion}</h2>
+    <ol class="filas">
+      {p.educacion.map((e) => (
+        <li>
+          <span class="cuando muted">{e.periodo}</span>
+          <div>
+            <h3>{e.titulo}</h3>
+            <p class="muted lugar">{e.institucion}</p>
+          </div>
+        </li>
+      ))}
     </ol>
   </section>
 
-  <section class="seccion">
-    <h2 class="riel"><b>{n(7)}</b>{tx.idiomas} · {tx.fortalezas}</h2>
-    <div class="grupos">
-      <div>
-        <h3 class="etiqueta">{tx.idiomas}</h3>
-        <ul class="simple">{p.idiomas.map((i) => <li>{i.idioma} <span class="muted">— {i.nivel}</span></li>)}</ul>
-      </div>
-      <div>
-        <h3 class="etiqueta">{tx.fortalezas}</h3>
-        <ul class="simple">{p.fortalezas.map((f) => <li>{f}</li>)}</ul>
-      </div>
-    </div>
+  <section class="bloque">
+    <h2>{tx.habilidades}</h2>
+    <dl class="filas">
+      {p.habilidades.map((h) => (
+        <div class="fila"><dt class="cuando muted">{h.grupo}</dt><dd>{h.items.join(', ')}</dd></div>
+      ))}
+      <div class="fila"><dt class="cuando muted">{tx.idiomas}</dt><dd>{p.idiomas.map((i) => `${i.idioma} (${i.nivel.toLowerCase()})`).join(', ')}</dd></div>
+      <div class="fila"><dt class="cuando muted">{tx.fortalezas}</dt><dd>{p.fortalezas.join(', ')}</dd></div>
+    </dl>
   </section>
+
+  <p class="muted nota">{tx.imprimir}</p>
 </Base>
 
+<script>
+  // Al imprimir o guardar en PDF, abrir todos los detalles para que el CV salga completo.
+  addEventListener('beforeprint', () => document.querySelectorAll('details').forEach((d) => (d.open = true)));
+</script>
+
 <style>
-  .cabecera { display: grid; grid-template-columns: 1fr 170px; gap: 2rem; align-items: end; padding: 3rem 0 3rem; }
-  @media (max-width: 640px) { .cabecera { grid-template-columns: 1fr; } .foto { order: -1; width: 130px; } }
-  h1 { margin: 1rem 0 0.75rem; }
-  .titular { font-family: var(--serif); font-style: italic; font-size: 1.35rem; margin: 0 0 1.25rem; }
-  .meta { display: flex; flex-wrap: wrap; gap: 0.4rem 1.5rem; margin: 0; }
-  .foto { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; filter: grayscale(1) contrast(1.05); }
-  .resumen p { margin: 0 0 1rem; max-width: 62ch; }
-  .lead { font-size: 1.2rem; }
-  .lista { list-style: none; margin: 0; padding: 0; }
-  .entrada { padding-bottom: 2rem; margin-bottom: 2rem; border-bottom: 1px solid var(--line); max-width: 70ch; }
-  .entrada:last-child { border-bottom: 0; margin-bottom: 0; padding-bottom: 0; }
-  .fecha { margin: 0 0 0.4rem; color: var(--accent); }
-  .entrada h3 { font-family: var(--serif); font-weight: 400; font-size: 1.55rem; margin: 0 0 0.75rem; }
-  .en { color: var(--muted); font-style: italic; }
-  .entrada p { margin: 0 0 0.7rem; }
-  .entrada ul:not(.chips) { padding-left: 1.1rem; margin: 0 0 0.7rem; }
-  .entrada li { margin-bottom: 0.4rem; }
-  .entrada li::marker { color: var(--accent); }
-  .bloque { margin-top: 1.25rem; padding-left: 1rem; border-left: 1px solid var(--line); }
-  h4 { font-family: var(--mono); font-weight: 500; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.03em; margin: 0 0 0.4rem; }
-  .grupos { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.5rem 2.5rem; }
-  .grupos h3 { margin: 0 0 0.5rem; }
-  .simple { list-style: none; padding: 0; margin: 0; }
-  .simple li { padding: 0.35rem 0; border-bottom: 1px solid var(--line); }
-  .destacados { padding-left: 1.1rem; margin: 0; max-width: 70ch; }
-  .destacados li { margin-bottom: 0.8rem; }
-  .destacados li::marker { color: var(--accent); }
-  @media print {
-    .nota { display: none; }
-    .seccion { padding: 1rem 0; break-inside: auto; }
-    .entrada { break-inside: avoid; }
-  }
+  .quien { display: flex; align-items: center; gap: 1.1rem; margin-bottom: 2rem; }
+  .foto { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; object-position: 50% 30%; }
+  .quien p { margin: 0; }
+  .filas { list-style: none; padding: 0; margin: 0; display: grid; gap: 2rem; }
+  .filas > li, .fila { display: grid; grid-template-columns: 8.5rem 1fr; gap: 1rem; }
+  dl.filas { gap: 0.9rem; }
+  dd { margin: 0; }
+  .cuando { font-size: 0.87rem; padding-top: 0.05rem; }
+  .lugar { margin: 0 0 0.6rem; }
+  details { margin-top: -0.25rem; }
+  summary { cursor: pointer; color: var(--muted); width: fit-content; }
+  summary:hover { color: var(--fg); }
+  details[open] summary { margin-bottom: 0.75rem; }
+  h4 { margin: 1rem 0 0.4rem; }
+  details ul { padding-left: 1.1rem; margin: 0 0 1rem; }
+  details li { margin-bottom: 0.4rem; }
+  .nota { margin-top: 4rem; font-size: 0.87rem; }
+  @media (max-width: 560px) { .filas > li, .fila { grid-template-columns: 1fr; gap: 0.25rem; } }
+  @media print { summary, .nota { display: none; } }
 </style>

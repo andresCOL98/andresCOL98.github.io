@@ -23,33 +23,19 @@ const d = app.data;
 ---
 
 <Base lang={lang} titulo={d.titulo} descripcion={d.resumen} alterna={alterna ?? `/${otro(lang)}/portafolio/`}>
-  <p class="volver mono"><a href={`/${lang}/portafolio/`}>{tx.volver}</a></p>
-  <header class="cab">
-    <h1>{d.titulo}</h1>
-    <p class="res">{d.resumen}</p>
-    <dl class="ficha">
-      <div><dt class="etiqueta">{lang === 'es' ? 'Empresa' : 'Company'}</dt><dd>{d.empresa}</dd></div>
-      <div><dt class="etiqueta">{tx.rol}</dt><dd>{d.rol}</dd></div>
-      <div><dt class="etiqueta">{lang === 'es' ? 'Periodo' : 'Period'}</dt><dd>{d.periodo}</dd></div>
-      <div><dt class="etiqueta">{tx.stack}</dt><dd><ul class="chips">{d.stack.map((s) => <li>{s}</li>)}</ul></dd></div>
-    </dl>
-    {d.enlace && <p><a class="btn" href={d.enlace} rel="noopener">{tx.enlace} ↗</a></p>}
-  </header>
-  {d.confidencial && <p class="nda mono">{tx.confidencial}</p>}
+  <p><a class="muted volver" href={`/${lang}/portafolio/`}>{tx.volver}</a></p>
+  <h1>{d.titulo}</h1>
+  <p class="muted">{d.empresa} · {d.rol} · {d.periodo}</p>
+  <p>{d.resumen}</p>
+  <ul class="chips" aria-label={tx.stack}>{d.stack.map((s) => <li>{s}</li>)}</ul>
+  {d.enlace && <p class="enlace"><a href={d.enlace} rel="noopener">{tx.enlace} ↗</a></p>}
+  {d.confidencial && <p class="nda muted">{tx.confidencial}</p>}
   <Galeria lang={lang} imagenes={d.imagenes} />
   <article class="prosa"><Content /></article>
 </Base>
 
 <style>
-  .volver { margin: 2rem 0 0; }
-  .volver a { text-decoration: none; color: var(--muted); }
-  .cab { padding: 1.5rem 0 2rem; }
-  .res { font-family: var(--serif); font-style: italic; font-size: 1.45rem; max-width: 40ch; margin: 0 0 2rem; }
-  .ficha { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0; margin: 0; border-top: 1px solid var(--fg); }
-  .ficha div { padding: 0.8rem 1rem 0.8rem 0; border-bottom: 1px solid var(--line); }
-  .ficha dt { margin-bottom: 0.25rem; }
-  .ficha dd { margin: 0; }
-  .ficha .chips { margin: 0; color: var(--fg); }
-  .nda { border: 1px dashed var(--muted); padding: 0.9rem 1rem; color: var(--muted); max-width: 68ch; }
-  .nda::before { content: 'NDA · '; color: var(--accent); }
+  .volver { text-decoration: none; }
+  .enlace { margin-top: 1rem; }
+  .nda { margin-top: 2rem; padding: 0.75rem 1rem; background: var(--panel); border-radius: var(--radius); font-size: 0.9rem; }
 </style>

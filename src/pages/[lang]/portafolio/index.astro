@@ -1,6 +1,5 @@
 ---
 import { getCollection } from 'astro:content';
-import { Image } from 'astro:assets';
 import Base from '../../../layouts/Base.astro';
 import { t, pathsIdioma, otro, slugDe, type Lang } from '../../../i18n';
 
@@ -11,46 +10,23 @@ const apps = (await getCollection('portafolio', (a) => a.id.startsWith(`${lang}/
 ---
 
 <Base lang={lang} titulo={tx.titulo} descripcion={tx.intro} alterna={`/${otro(lang)}/portafolio/`}>
-  <header class="cab">
-    <p class="etiqueta">{String(apps.length).padStart(2, '0')} · {tx.titulo}</p>
-    <h1>{tx.titulo}</h1>
-    <p class="intro">{tx.intro}</p>
-  </header>
+  <h1>{tx.titulo}</h1>
+  <p class="muted">{tx.intro}</p>
   {apps.length === 0 && <p>{tx.vacio}</p>}
-  <ol class="obras">
-    {
-      apps.map((a, i) => (
-        <li>
-          <a href={`/${lang}/portafolio/${slugDe(a.id)}/`}>
-            <span class="mono num">{String(i + 1).padStart(2, '0')}</span>
-            <span class="cuerpo">
-              <span class="mono muted">{a.data.empresa} · {a.data.periodo}</span>
-              <span class="tit">{a.data.titulo}</span>
-              <span class="res">{a.data.resumen}</span>
-              <ul class="chips">{a.data.stack.map((s) => <li>{s}</li>)}</ul>
-            </span>
-            {a.data.imagenes[0] && <Image src={a.data.imagenes[0].src} alt="" width={480} class="mini" />}
-            {!a.data.imagenes[0] && a.data.confidencial && <span class="mini vacia mono">NDA</span>}
-          </a>
-        </li>
-      ))
-    }
-  </ol>
+  <ul class="items lista">
+    {apps.map((a) => (
+      <li>
+        <a href={`/${lang}/portafolio/${slugDe(a.id)}/`}>
+          <span class="t">{a.data.titulo}</span>
+          <span class="d">{a.data.resumen}</span>
+          <span class="d meta">{a.data.empresa} · {a.data.periodo}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
 </Base>
 
 <style>
-  .cab { padding: 3rem 0 2.5rem; }
-  .intro { font-size: 1.2rem; max-width: 40ch; margin: 0; }
-  .obras { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--fg); }
-  .obras li { border-bottom: 1px solid var(--line); }
-  .obras a { display: grid; grid-template-columns: 4rem 1fr auto; gap: 1.5rem; padding: 2rem 0; text-decoration: none; align-items: start; }
-  .obras a:hover .tit { color: var(--accent); }
-  .obras a:hover .mini { filter: none; }
-  .num { color: var(--accent); padding-top: 0.3rem; }
-  .cuerpo { display: flex; flex-direction: column; gap: 0.4rem; }
-  .tit { font-family: var(--serif); font-size: clamp(2rem, 4vw, 2.8rem); line-height: 1; transition: color 0.15s; }
-  .res { max-width: 52ch; color: var(--fg); }
-  .mini { width: 240px; aspect-ratio: 4 / 3; object-fit: cover; border: 1px solid var(--line); filter: grayscale(0.6); transition: filter 0.3s; }
-  .vacia { display: grid; place-items: center; background: var(--panel); color: var(--muted); font-size: 1.6rem; letter-spacing: 0.1em; }
-  @media (max-width: 760px) { .obras a { grid-template-columns: 1fr; gap: 0.75rem; } .mini { max-width: 320px; } }
+  .lista { margin-top: 3rem; gap: 2rem; }
+  .meta { font-size: 0.87rem; margin-top: 0.2rem; }
 </style>

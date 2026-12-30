@@ -107,19 +107,20 @@ const tx = t[lang];
 </script>
 
 <style>
-  .calendario { max-width: 320px; font-family: var(--mono); font-size: 0.82rem; }
-  .cabecera { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--fg); padding-bottom: 0.5rem; }
-  .cabecera button { font: inherit; width: 2rem; height: 2rem; border: 1px solid var(--line); background: none; color: var(--fg); cursor: pointer; }
-  .cabecera button:hover { border-color: var(--fg); }
-  .mes { margin: 0; text-transform: uppercase; letter-spacing: 0.04em; }
+  .calendario { max-width: 300px; }
+  .cabecera { display: flex; align-items: center; justify-content: space-between; }
+  .cabecera button { font: inherit; width: 1.9rem; height: 1.9rem; border-radius: var(--radius); border: 0; background: none; color: var(--muted); cursor: pointer; }
+  .cabecera button:hover { background: var(--panel); color: var(--fg); }
+  .mes { margin: 0; font-weight: 500; }
+  .mes::first-letter { text-transform: uppercase; }
   .semana, .dias { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; }
-  .semana { margin: 0.6rem 0 0.3rem; color: var(--muted); }
-  .dias :global(button) { font: inherit; aspect-ratio: 1; border: 0; background: none; color: var(--muted); cursor: pointer; font-variant-numeric: tabular-nums; }
+  .semana { margin: 0.75rem 0 0.25rem; font-size: 0.8rem; color: var(--muted); }
+  .dias :global(button) { font: inherit; font-size: 0.87rem; aspect-ratio: 1; border-radius: var(--radius); border: 0; background: none; color: var(--muted); cursor: pointer; font-variant-numeric: tabular-nums; }
   .dias :global(button:hover) { background: var(--panel); color: var(--fg); }
-  .dias :global(button.con-post) { color: var(--fg); font-weight: 500; box-shadow: inset 0 -2px 0 var(--accent); }
-  .dias :global(button[aria-pressed='true']) { background: var(--fg); color: var(--bg); box-shadow: none; }
-  .seleccion { margin-top: 0.75rem; border-top: 1px solid var(--line); padding-top: 0.5rem; font-family: var(--sans); font-size: 0.95rem; }
-  .seleccion p { margin: 0 0 0.25rem; font-family: var(--mono); font-size: 0.78rem; color: var(--muted); }
+  .dias :global(button.con-post) { color: var(--accent); font-weight: 600; }
+  .dias :global(button[aria-pressed='true']) { background: var(--accent); color: #fff; }
+  .seleccion { margin-top: 1rem; }
+  .seleccion p { margin: 0 0 0.25rem; color: var(--muted); font-size: 0.87rem; }
   .seleccion ul { margin: 0; padding-left: 1.1rem; }
   .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 </style>
